@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledgrix Runway Intelligence | AI-Powered Cash Flow Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4DA6FF;
+            --primary-dark: #3B8DD9;
+            --secondary: #5BC0FF;
+            --accent: #00D4AA;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --bg-light: #F8F9FA;
+            --bg-card: #1A1A1A;
+            --bg-input: #F1F3F5;
+            --text-primary: #1A1A1A;
+            --text-secondary: #6B7280;
+            --border: #E5E7EB;
+            --shadow: rgba(77, 166, 255, 0.15);
+            --ledgrix-blue: #4DA6FF;
+            --ledgrix-gradient: linear-gradient(135deg, #4DA6FF 0%, #5BC0FF 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: #F8F9FA;
+            color: #1A1A1A;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(#E5E7EB 1px, transparent 1px),
+                linear-gradient(90deg, #E5E7EB 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.5;
+            z-index: 0;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 0;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1A1A1A;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Arial', sans-serif;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .logo span {
+            color: var(--ledgrix-blue);
+            font-weight: 700;
+        }
+
+        .logo-check {
+            color: var(--ledgrix-blue);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-left: 5px;
+        }
+
+        .powered-by {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            text-align: right;
+        }
+
+        .powered-by strong {
+            color: var(--text-primary);
+        }
+
+        /* Main Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            background: white;
+            border: 3px dashed var(--border);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--ledgrix-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(77, 166, 255, 0.3);
+        }
+
+        .upload-zone:hover::before {
+            opacity: 0.08;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-zone h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .upload-zone p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .file-types {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .file-type-badge {
+            background: var(--bg-input);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            min-height: 600px;
+            display: none;
+            animation: scaleIn 0.5s ease-out;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .dashboard-container.active {
+            display: block;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: var(--bg-input);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--ledgrix-gradient);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+
+        .kpi-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .kpi-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'Instrument Serif', serif;
+        }
+
+        .kpi-value.good { color: var(--success); }
+        .kpi-value.warning { color: var(--warning); }
+        .kpi-value.danger { color: var(--danger); }
+
+        .kpi-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* Chart Container */
+        .chart-wrapper {
+            background: var(--bg-input);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .chart-wrapper h3 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .chart-canvas {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Chat Sidebar */
+        .chat-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .chat-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.2rem;
+            font-style: italic;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: var(--bg-input);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .message.ai .message-bubble {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .message.user .message-bubble {
+            background: var(--ledgrix-gradient);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(77, 166, 255, 0.2);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 18px;
+            color: var(--text-primary);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--ledgrix-blue);
+            box-shadow: 0 0 0 3px rgba(77, 166, 255, 0.12);
+        }
+
+        .chat-send-btn {
+            background: var(--ledgrix-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            color: var(--text-primary);
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(77, 166, 255, 0.3);
+        }
+
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px var(--shadow);
+        }
+
+        .chat-send-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Scenario Panel */
+        .scenario-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .scenario-header {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .scenario-preset {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .scenario-preset:hover {
+            border-color: var(--ledgrix-blue);
+            background: rgba(77, 166, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .scenario-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .scenario-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .scenario-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .scenario-runway {
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border);
+            border-top-color: var(--ledgrix-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--ledgrix-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            color: var(--text-primary);
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(77, 166, 255, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(77, 166, 255, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--ledgrix-blue);
+            box-shadow: 0 5px 20px rgba(77, 166, 255, 0.25);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .quick-action {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action:hover {
+            border-color: var(--ledgrix-blue);
+            color: var(--ledgrix-blue);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-sidebar {
+                order: -1;
+            }
+        }
+
+        /* Hidden file input */
+        #fileInput {
+            display: none;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-badge.warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-badge.danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span>ledgr</span>ix<span class="logo-check">✓</span>
+            </div>
+            <div class="powered-by">
+                AI automation + industry experts<br>
+                <strong>Count On Us.</strong>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left Side: Dashboard -->
+            <div>
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">📊</div>
+                    <h2>Upload Your Cashflow Data</h2>
+                    <p>Drop your Excel or PDF file here, or click to browse</p>
+                    <div class="file-types">
+                        <span class="file-type-badge">XLSX</span>
+                        <span class="file-type-badge">XLS</span>
+                        <span class="file-type-badge">PDF</span>
+                        <span class="file-type-badge">CSV</span>
+                    </div>
+                    <input type="file" id="fileInput" accept=".xlsx,.xls,.pdf,.csv">
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Analyzing your cashflow data...</p>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 10px;">
+                        AI is extracting insights, calculating runway, and generating your dashboard
+                    </p>
+                </div>
+
+                <div class="dashboard-container" id="dashboardContainer">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                        <h2 style="font-family: 'Instrument Serif', serif; font-size: 2rem; font-style: italic;">
+                            Cash Runway Analysis
+                        </h2>
+                        <span class="status-badge success" id="statusBadge">
+                            HEALTHY RUNWAY
+                        </span>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Cash Available</div>
+                            <div class="kpi-value" id="cashAvailable">$1,687K</div>
+                            <div class="kpi-subtitle">Current balance</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Runway (3-mo avg)</div>
+                            <div class="kpi-value good" id="runway3mo">8.7</div>
+                            <div class="kpi-subtitle">months (Jul-26)</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Runway (6-mo avg)</div>
+                            <div class="kpi-value warning" id="runway6mo">7.5</div>
+                            <div class="kpi-subtitle">months (Jun-26)</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Net Monthly Burn</div>
+                            <div class="kpi-value" id="netBurn">$195K</div>
+                            <div class="kpi-subtitle">Next 3 months avg</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <h3>💰 Cash Runway Projection</h3>
+                        <div class="chart-canvas">
+                            <canvas id="runwayChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <h3>📈 Monthly Burn Trend</h3>
+                        <div class="chart-canvas">
+                            <canvas id="burnChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <h3>🎯 Expense Categories</h3>
+                        <div class="chart-canvas">
+                            <canvas id="expenseChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Chat & Scenarios -->
+            <div class="chat-sidebar">
+                <!-- Chat Container -->
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <div class="chat-status"></div>
+                        <div class="chat-title">AI Financial Analyst</div>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <div class="message-bubble">
+                                👋 Hi! I'm your AI financial analyst. Upload your cashflow data and I'll help you:
+                                <br><br>
+                                • Analyze cash runway and burn rate<br>
+                                • Run different scenarios<br>
+                                • Answer questions about your finances<br>
+                                • Provide strategic recommendations
+                            </div>
+                            <div class="message-time">Just now</div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions" id="quickActions" style="display: none;">
+                        <div class="quick-action" onclick="askQuestion('What if Dec collections slip by 50%?')">
+                            📉 Collection delay
+                        </div>
+                        <div class="quick-action" onclick="askQuestion('What if we add $50K monthly revenue?')">
+                            📈 New revenue
+                        </div>
+                        <div class="quick-action" onclick="askQuestion('How to extend runway to 12 months?')">
+                            ⏰ Extend runway
+                        </div>
+                        <div class="quick-action" onclick="askQuestion('Which expenses should we cut first?')">
+                            ✂️ Cost cutting
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <input 
+                            type="text" 
+                            class="chat-input" 
+                            id="chatInput" 
+                            placeholder="Ask me anything about your runway..."
+                            disabled
+                        >
+                        <button class="chat-send-btn" id="chatSendBtn" onclick="sendMessage()" disabled>
+                            Send
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scenario Panel -->
+                <div class="scenario-panel">
+                    <div class="scenario-header">⚡ Quick Scenarios</div>
+                    
+                    <div class="scenario-preset" onclick="runScenario('base')">
+                        <div class="scenario-name">Base Case</div>
+                        <div class="scenario-desc">All projected collections materialize</div>
+                        <div class="scenario-result">
+                            <span class="scenario-runway" style="color: var(--success);">8.7 months</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Jul-26</span>
+                        </div>
+                    </div>
+
+                    <div class="scenario-preset" onclick="runScenario('conservative')">
+                        <div class="scenario-name">Conservative</div>
+                        <div class="scenario-desc">December collections slip</div>
+                        <div class="scenario-result">
+                            <span class="scenario-runway" style="color: var(--warning);">5.1 months</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Apr-26</span>
+                        </div>
+                    </div>
+
+                    <div class="scenario-preset" onclick="runScenario('downside')">
+                        <div class="scenario-name">Downside</div>
+                        <div class="scenario-desc">Dec + Apr collections fail</div>
+                        <div class="scenario-result">
+                            <span class="scenario-runway" style="color: var(--danger);">4.8 months</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Mar-26</span>
+                        </div>
+                    </div>
+
+                    <div class="scenario-preset" onclick="runScenario('upside')">
+                        <div class="scenario-name">Upside</div>
+                        <div class="scenario-desc">$50K/mo new ARR added</div>
+                        <div class="scenario-result">
+                            <span class="scenario-runway" style="color: var(--success);">11.7 months</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Oct-26</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+ <script>
+        // CONFIGURATION: Connects to your live Render Backend
+        const API_BASE_URL = window.location.origin; // Automatically use current host
+
+        // Variables for UI Elements
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const loading = document.getElementById('loading');
+        const dashboardContainer = document.getElementById('dashboardContainer');
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+        const quickActions = document.getElementById('quickActions');
+        let charts = {};
+
+        // --- Event Listeners ---
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'var(--primary)';
+            uploadZone.style.background = 'rgba(10, 132, 255, 0.05)';
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.borderColor = 'var(--border)';
+            uploadZone.style.background = '';
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'var(--border)';
+            uploadZone.style.background = '';
+            const file = e.dataTransfer.files[0];
+            if (file) processFile(file);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) processFile(file);
+        });
+
+        // --- Core Functions ---
+
+        async function processFile(file) {
+            const fileName = file.name;
+            const fileType = fileName.split('.').pop().toLowerCase();
+            
+            // Basic validation
+            if (!['xlsx', 'xls', 'pdf', 'csv'].includes(fileType)) {
+                addChatMessage('ai', `❌ Sorry, ${fileType} files are not supported. Please upload XLSX, XLS, PDF, or CSV.`);
+                return;
+            }
+
+            // UI: Switch to Loading State
+            uploadZone.style.display = 'none';
+            loading.classList.add('active');
+
+            // Prepare Data for Backend
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                // 1. Send File to Render Backend
+                const response = await fetch(`${API_BASE_URL}/api/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                // 2. Success! Show Dashboard
+                loading.classList.remove('active');
+                dashboardContainer.classList.add('active');
+                
+                // Enable Chat
+                chatInput.disabled = false;
+                chatSendBtn.disabled = false;
+                quickActions.style.display = 'flex';
+                
+                // 3. Display AI Analysis from Backend
+                // We check if the backend sent a "message" or "analysis" field
+                const aiMessage = data.message || data.analysis || `✅ Successfully analyzed <strong>${fileName}</strong>! I've processed the data. What would you like to know?`;
+                addChatMessage('ai', aiMessage);
+
+                // 4. Update Charts with Real Data (if provided by backend)
+                // If backend provides specific chart data structure, we use it. 
+                // Otherwise we initialize with the sample/default structure to prevent crashing.
+                if (data.chartData) {
+                    initializeCharts(data.chartData);
+                } else {
+                    // Fallback to sample/demo data if backend only returns text analysis
+                    // This keeps the "Vibe" alive even if backend is text-only
+                    console.log("Using default chart data (Backend returned text only)");
+                    initializeCharts(getDefaultData());
+                }
+
+            } catch (error) {
+                console.error('Upload Error:', error);
+                loading.classList.remove('active');
+                uploadZone.style.display = 'block'; // Show upload again
+                alert(`Error uploading file: ${error.message}. Check console for details.`);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // 1. Show User Message Immediately
+            addChatMessage('user', message);
+            input.value = '';
+            input.disabled = true; // Disable input while waiting
+
+            try {
+                // 2. Send Message to Render Backend
+                const response = await fetch(`${API_BASE_URL}/api/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+
+                // 3. Show AI Response
+                // Adjust 'data.response' key based on what your server.py returns
+                const aiReply = data.response || data.message || "I received your message, but the server returned an empty response.";
+                addChatMessage('ai', aiReply);
+
+            } catch (error) {
+                console.error('Chat Error:', error);
+                addChatMessage('ai', "❌ <strong>Error:</strong> Could not connect to the AI. Please try again.");
+            } finally {
+                input.disabled = false;
+                input.focus();
+            }
+        }
+
+        // --- Helper Functions ---
+
+        function addChatMessage(type, text) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.innerHTML = `
+                <div class="message-bubble">${text}</div>
+                <div class="message-time">${time}</div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function askQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+
+        // Enter key to send message
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // --- Chart Logic ---
+        
+        // Returns default data to keep the UI looking good if backend data is missing
+        function getDefaultData() {
+            return {
+                months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                burn: [300, 320, 290, 310, 350, 330],
+                runwayData: [1500, 1200, 900, 600, 300, 0],
+                expenses: {
+                    labels: ['Payroll', 'Ops', 'Marketing', 'Software'],
+                    data: [50, 30, 10, 10]
+                }
+            };
+        }
+
+        function initializeCharts(data) {
+            // Destroy existing charts if they exist
+            if (charts.runway) charts.runway.destroy();
+            if (charts.burn) charts.burn.destroy();
+            if (charts.expense) charts.expense.destroy();
+
+            const chartColors = {
+                primary: '#4DA6FF',
+                secondary: '#5BC0FF',
+                success: '#10B981',
+                warning: '#F59E0B',
+                danger: '#EF4444',
+                gray: '#94A3B8'
+            };
+
+            // 1. Runway Chart
+            const runwayCtx = document.getElementById('runwayChart').getContext('2d');
+            charts.runway = new Chart(runwayCtx, {
+                type: 'line',
+                data: {
+                    labels: data.months || ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
+                    datasets: [{
+                        label: 'Projected Cash',
+                        data: data.runwayData || [1000, 800, 600, 400, 200, 0],
+                        borderColor: chartColors.primary,
+                        backgroundColor: 'rgba(77, 166, 255, 0.12)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // 2. Burn Chart
+            const burnCtx = document.getElementById('burnChart').getContext('2d');
+            charts.burn = new Chart(burnCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.months || ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
+                    datasets: [{
+                        label: 'Monthly Burn',
+                        data: data.burn || [200, 200, 200, 200, 200, 200],
+                        backgroundColor: chartColors.primary,
+                        borderRadius: 8
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // 3. Expense Chart
+            const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+            charts.expense = new Chart(expenseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.expenses?.labels || ['Payroll', 'Other'],
+                    datasets: [{
+                        data: data.expenses?.data || [80, 20],
+                        backgroundColor: [chartColors.primary, chartColors.secondary, chartColors.success, chartColors.warning],
+                        borderWidth: 0
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right' } }
+                }
+            });
+        }
+        
+        // Scenario function (Mock for now, unless backend supports it)
+        function runScenario(type) {
+             const messages = {
+                base: "✅ <strong>Base Case:</strong> Assuming current trajectory holds.",
+                conservative: "⚠️ <strong>Conservative:</strong> What if collections slow down by 20%?",
+                downside: "🔴 <strong>Downside:</strong> What if major churn occurs?",
+                upside: "🎯 <strong>Upside:</strong> What if we close the pipeline early?"
+            };
+            addChatMessage('ai', messages[type] || "Running scenario...");
+            // You can also add a fetch call here to /api/scenario if your backend supports it
+        }
+    </script>
+ 
+</body>
+</html>
